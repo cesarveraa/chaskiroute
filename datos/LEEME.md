@@ -2,7 +2,7 @@
 
 `ejemplo.csv` es una red **inventada** de seis líneas sobre el mapa de La Paz. Sirve para probar el proyecto; no corresponde a rutas reales.
 
-Los recorridos reales no se publican. Si te interesan, escribe a César Vera por [LinkedIn](https://www.linkedin.com/in/cesar-mateo-vera) o a [cesar.vera.andrade@gmail.com](mailto:cesar.vera.andrade@gmail.com).
+Los recorridos reales no se publican. Si te interesan, escribe a Cesar Vera por [LinkedIn](https://www.linkedin.com/in/cesar-mateo-vera) o a [cesar.vera.andrade@gmail.com](mailto:cesar.vera.andrade@gmail.com).
 
 ## Usar tus propios datos
 

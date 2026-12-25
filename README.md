@@ -102,10 +102,10 @@ cd api
 
 ## Autores
 
-Proyecto de 2025: [César Vera](https://github.com/cesarveraa) y Andrea Fernández Laffertt, Universidad Católica Boliviana "San Pablo".
+Proyecto de 2025: [Cesar Vera](https://github.com/cesarveraa) y Andrea Fernández Laffertt, Universidad Católica Boliviana "San Pablo".
 
-Versión de 2026: César Vera.
+Versión de 2026: Cesar Vera.
 
 ## Contacto
 
-César Vera: [LinkedIn](https://www.linkedin.com/in/cesar-mateo-vera) · [cesar.vera.andrade@gmail.com](mailto:cesar.vera.andrade@gmail.com)
+Cesar Vera: [LinkedIn](https://www.linkedin.com/in/cesar-mateo-vera) o [cesar.vera.andrade@gmail.com](mailto:cesar.vera.andrade@gmail.com).
