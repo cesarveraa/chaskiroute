@@ -1,0 +1,19 @@
+# Recorridos reales: no se publican (ver datos/LEEME.md)
+datos/privado/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Web
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Entorno
+.env*
+!.env.example
