@@ -1,25 +1,20 @@
 "use client";
 
-import { ArrowDownUp, Route } from "lucide-react";
+import { ArrowDownUp } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { type Modo, type Punto, type Viaje, buscarViajes, contarLineas } from "@/lib/api";
+import { type Modo, type Punto, type Viaje, Tope, buscarViajes, contarLineas } from "@/lib/api";
+import { leerPunto, parametrosViaje } from "@/lib/enlace";
 import { MODOS } from "@/lib/transporte";
+import { type Extremo, Lugar } from "./lugar";
+import { Marca } from "./marca";
 import { Opcion } from "./opcion";
 
 const Mapa = dynamic(() => import("./mapa"), { ssr: false });
 
-type Extremo = "origen" | "destino";
 type Estado = "inicio" | "buscando" | "listo" | "error";
 const TODOS = Object.keys(MODOS) as Modo[];
-
-function leerPunto(texto: string | null): Punto | null {
-  const [lat, lng, ...resto] = (texto ?? "").split(",").map(Number);
-  const valido = resto.length === 0 && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-  return valido ? [lat, lng] : null;
-}
-
-const escribir = (p: Punto) => p.map((n) => n.toFixed(5)).join(",");
 
 export function Planificador() {
   const [puntos, setPuntos] = useState<Record<Extremo, Punto | null>>({ origen: null, destino: null });
@@ -29,6 +24,7 @@ export function Planificador() {
   const [viajes, setViajes] = useState<Viaje[]>([]);
   const [elegido, setElegido] = useState(0);
   const [estado, setEstado] = useState<Estado>("inicio");
+  const [tope, setTope] = useState("");
   const { origen, destino } = puntos;
 
   // El viaje va en la dirección de la página para poder compartirlo.
@@ -50,7 +46,7 @@ export function Planificador() {
       setEstado("inicio");
       return;
     }
-    window.history.replaceState(null, "", `?desde=${escribir(origen)}&hasta=${escribir(destino)}`);
+    window.history.replaceState(null, "", parametrosViaje(origen, destino));
     const control = new AbortController();
     setEstado("buscando");
     buscarViajes(origen, destino, modos, control.signal).then(
@@ -59,8 +55,9 @@ export function Planificador() {
         setElegido(0);
         setEstado("listo");
       },
-      () => {
+      (error) => {
         if (control.signal.aborted) return;
+        setTope(error instanceof Tope ? error.message : "");
         setViajes([]);
         setEstado("error");
       },
@@ -77,51 +74,39 @@ export function Planificador() {
   );
 
   const mensaje = {
-    inicio: modos.length === 0 ? "Elige al menos un transporte." : `Toca el mapa para marcar el ${eligiendo}.`,
+    inicio: modos.length === 0 ? "Elige al menos un transporte." : `Escribe el ${eligiendo} o tócalo en el mapa.`,
     buscando: "Buscando opciones…",
     listo: viajes.length === 0 ? "No encontramos un viaje entre esos puntos. Prueba con otros más cerca de una avenida." : "",
-    error: "No pudimos consultar las rutas. Revisa que la API esté encendida.",
+    error: tope || "No pudimos consultar las rutas. Prueba de nuevo en un momento.",
   }[estado];
 
   return (
     <div className="flex min-h-dvh flex-col md:h-dvh md:flex-row">
       <main className="order-2 flex flex-col gap-5 p-5 md:order-1 md:w-[25rem] md:overflow-y-auto">
-        <header className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-lg bg-gradient-to-br from-marca-azul to-marca-verde text-white">
-            <Route aria-hidden />
-          </span>
-          <div>
-            <h1 className="text-xl font-bold">ChaskiRoute</h1>
-            <p className="text-sm text-slate-600">Cómo llegar por La Paz y El Alto</p>
-          </div>
+        <header>
+          <Link href="/" className="flex items-center gap-3 rounded-lg" aria-label="ChaskiRoute, volver al inicio">
+            <Marca />
+            <div>
+              <h1 className="text-xl font-bold">ChaskiRoute</h1>
+              <p className="text-sm text-slate-600">Cómo llegar por La Paz y El Alto</p>
+            </div>
+          </Link>
         </header>
 
         <section aria-label="Origen y destino" className="flex items-stretch gap-2">
           <div className="flex-1 space-y-2">
             {(["origen", "destino"] as const).map((extremo) => (
-              <button
+              <Lugar
                 key={extremo}
-                type="button"
-                aria-pressed={eligiendo === extremo}
-                onClick={() => setEligiendo(extremo)}
-                className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border-2 bg-white px-3 text-left text-sm ${
-                  eligiendo === extremo ? "border-marca-azul" : "border-slate-200"
-                }`}
-              >
-                <span
-                  className={`grid size-6 place-items-center rounded-full text-xs font-bold text-white ${
-                    extremo === "origen" ? "bg-green-700" : "bg-red-700"
-                  }`}
-                >
-                  {extremo === "origen" ? "A" : "B"}
-                </span>
-                <span>
-                  <span className="block font-medium capitalize">{extremo}</span>
-                  <span className="text-slate-600">
-                    {puntos[extremo] ? "Marcado en el mapa" : "Sin marcar"}
-                  </span>
-                </span>
-              </button>
+                extremo={extremo}
+                punto={puntos[extremo]}
+                activo={eligiendo === extremo}
+                alActivar={() => setEligiendo(extremo)}
+                alElegir={(punto) => {
+                  setPuntos((previos) => ({ ...previos, [extremo]: punto }));
+                  setEligiendo(extremo === "origen" ? "destino" : "origen");
+                }}
+              />
             ))}
           </div>
           <button
@@ -174,7 +159,7 @@ export function Planificador() {
         </section>
 
         <p className="mt-auto text-xs text-slate-600">
-          Demostración. Los recorridos pueden estar desactualizados y los tiempos son estimados.
+          Faltan líneas por cargar y los recorridos pueden estar desactualizados. Los tiempos, precios y emisiones son estimados.
         </p>
       </main>
       <div className="order-1 h-[45dvh] md:order-2 md:h-full md:flex-1">

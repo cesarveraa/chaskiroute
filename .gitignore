@@ -1,5 +1,10 @@
 # Recorridos reales: no se publican (ver datos/LEEME.md)
 datos/privado/
+datos/osm.csv
+
+# Cuentas y líneas registradas
+*.db
+*.db-*
 
 # Python
 .venv/

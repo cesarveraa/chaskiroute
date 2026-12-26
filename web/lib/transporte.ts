@@ -16,6 +16,7 @@ const COLOR_TELEFERICO: Record<string, string> = {
   Celeste: "#0284c7",
   Morada: "#7e22ce",
   Cafe: "#78350f",
+  Café: "#78350f",
   Plateada: "#6b7280",
 };
 
@@ -26,6 +27,14 @@ export function colorDe(tramo: Tramo): string {
   }
   return MODOS[tramo.tipo].color;
 }
+
+/** Otras líneas que sirven igual, sin alargar demasiado la lista. */
+export function otrasLineas(lineas: string[]): string {
+  const visibles = lineas.slice(0, 8).join(", ");
+  return lineas.length > 8 ? `${visibles} y ${lineas.length - 8} más` : visibles;
+}
+
+export const bolivianos = (monto: number) => `Bs ${monto.toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
 
 export function metros(distancia: number): string {
   return distancia < 1000

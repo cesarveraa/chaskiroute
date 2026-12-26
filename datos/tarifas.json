@@ -1,0 +1,7 @@
+{
+  "actualizado": "2026-12",
+  "minibus": {"primera": 3, "transbordo": 3, "largo": 3.5, "largo_desde_km": 8, "consumo_km": 0.12, "energia": "gasolina", "pasajeros": 10},
+  "pumakatari": {"primera": 3.5, "transbordo": 0.8, "consumo_km": 0.35, "energia": "diesel", "pasajeros": 30},
+  "teleferico": {"primera": 3, "transbordo": 2, "consumo_km": 0.4, "energia": "electricidad", "pasajeros": 8},
+  "taxi": {"primera": 10, "por_km": 5, "consumo_km": 0.09, "energia": "gasolina", "pasajeros": 1.5}
+}

@@ -1,0 +1,22 @@
+services:
+  chaskiroute:
+    build: .
+    ports: ["${PUERTO:-8000}:8000"]
+    environment:
+      # Webs de otra dirección que pueden usar la API, separadas por comas.
+      CHASKI_ORIGENES: ${CHASKI_ORIGENES:-http://localhost:3000}
+      # Líneas distintas que puede ver una persona al día, si los recorridos son privados.
+      CHASKI_LINEAS_POR_DIA: ${CHASKI_LINEAS_POR_DIA:-}
+      # Detrás de un túnel, cada persona llega con su propia dirección y no con la del túnel.
+      FORWARDED_ALLOW_IPS: 172.16.0.0/12
+    volumes:
+      - base:/base
+      # Para usar recorridos propios (ver datos/LEEME.md):
+      # - ./datos/privado:/srv/datos/privado:ro
+    restart: unless-stopped
+    mem_limit: 512m
+    logging:
+      options: {max-size: 5m, max-file: "3"}
+
+volumes:
+  base:

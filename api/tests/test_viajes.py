@@ -1,7 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import DATOS, app, obtener_red
+from app.datos import DATOS
+from app.lineas import obtener_red
+from app.main import app
 from app.red import Recorrido, Red
 from app.rutas import Preferencias, buscar_viajes
 
@@ -60,6 +62,30 @@ def test_filtra_por_modo(red):
 def test_ofrece_caminar_si_es_cerca(red):
     viajes = buscar_viajes(red, punto(0, 0), punto(300, 0), Preferencias())
     assert viajes[0].lineas == ()
+
+
+def test_prefiere_el_directo_si_tarda_poco_mas():
+    red = Red([
+        linea("Directa", (0, 0), (0, 200), (5000, 200), (5000, 0)),
+        linea("Roja", (0, 0), (2500, 0), modo="teleferico", paso=500),
+        linea("Verde", (2500, 0), (5000, 0), modo="teleferico", paso=500),
+    ])
+    primero, segundo = buscar_viajes(red, punto(0, 0), punto(5000, 0), Preferencias())
+    assert primero.lineas == ("Directa",) and segundo.lineas == ("Roja", "Verde")
+    assert primero.duracion_s > segundo.duracion_s
+
+
+def test_junta_las_lineas_que_hacen_lo_mismo():
+    red = Red([
+        linea("1", (0, 0), (5000, 0)),
+        linea("22", (-1000, 0), (6000, 0)),
+        linea("3", (5000, 0), (0, 0)),
+        linea("4", (0, 0), (0, 3000), (5000, 3000), (5000, 0)),
+    ])
+    primero, segundo = buscar_viajes(red, punto(200, 0), punto(4800, 0), Preferencias())
+    tramo = primero.tramos[1]
+    assert {tramo.linea, *tramo.tambien} == {"1", "22"}
+    assert segundo.lineas == ("4",)
 
 
 def test_los_tramos_estan_conectados(red):

@@ -1,5 +1,5 @@
-import { Planificador } from "@/components/planificador";
+import { Portada } from "@/components/portada";
 
 export default function Inicio() {
-  return <Planificador />;
+  return <Portada />;
 }
